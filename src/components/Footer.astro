@@ -1,0 +1,24 @@
+---
+import { restaurant } from '../data/site.js';
+---
+<footer class="bg-cream2 px-5 py-10 md:px-8">
+  <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 border-t border-ink/10 pt-8 md:flex-row">
+    <div class="flex items-center gap-2.5 text-ink">
+      <img src="/logo/manso-logo.png" alt="Manso logo" class="footer-logo-img" />
+      <span class="flex flex-col leading-none">
+        <span class="font-display text-lg tracking-wide">MANSO</span>
+        <span class="font-body text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-stone">
+          Burger Gourmet
+        </span>
+      </span>
+    </div>
+
+    <p class="text-center font-body text-sm text-stone">
+      {restaurant.address.line1}, {restaurant.address.line2} · {restaurant.phone}
+    </p>
+
+    <a href={restaurant.instagram} target="_blank" rel="noopener noreferrer" class="font-body text-xs text-stone hover:text-rust">
+      {restaurant.instagramHandle}
+    </a>
+  </div>
+</footer>

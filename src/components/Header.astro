@@ -1,0 +1,64 @@
+---
+import HornMark from './HornMark.astro';
+---
+<header class="fixed top-0 z-30 w-full border-b border-ink/10 bg-cream/95 backdrop-blur-md">
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-8">
+    <a href="#top" class="focus-ring flex items-center gap-2.5 text-ink shrink-0">
+      <img
+        src="/logo/manso-logo.png"
+        alt="Manso logo"
+        class="header-logo-img"
+        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+      />
+      <span class="header-logo-fallback" aria-hidden="true" style="display:none;">
+        <HornMark class="h-6 w-14 md:h-7 md:w-16" color="#1E1810" />
+      </span>
+      <span class="flex flex-col leading-none">
+        <span class="font-display text-lg md:text-xl tracking-wide">MANSO</span>
+        <span class="hidden md:block font-body text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-stone">
+          Burger Gourmet
+        </span>
+      </span>
+    </a>
+
+    <nav class="hidden items-center gap-8 md:flex">
+      <a href="#menu" class="focus-ring font-body text-sm font-medium uppercase tracking-wider text-ink/70 transition-colors duration-200 hover:text-rust">
+        <span data-i18n="es">Carta</span><span data-i18n="en">Menu</span>
+      </a>
+      <a href="#gallery" class="focus-ring font-body text-sm font-medium uppercase tracking-wider text-ink/70 transition-colors duration-200 hover:text-rust">
+        <span data-i18n="es">Galería</span><span data-i18n="en">Gallery</span>
+      </a>
+      <a href="#location" class="focus-ring font-body text-sm font-medium uppercase tracking-wider text-ink/70 transition-colors duration-200 hover:text-rust">
+        <span data-i18n="es">Cómo llegar</span><span data-i18n="en">Find Us</span>
+      </a>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <button id="lang-toggle" class="lang-toggle focus-ring" type="button" aria-label="Switch language">
+        <span data-i18n="es">EN</span><span data-i18n="en">ES</span>
+      </button>
+
+      <button id="mobile-menu-btn" class="header-menu-btn focus-ring md:hidden" type="button" aria-label="Open menu" aria-expanded="false">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path id="menu-icon-path" d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <button id="cart-fab" class="header-cart-btn focus-ring" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span data-i18n="es">Cesta</span><span data-i18n="en">Cart</span>
+        <span id="cart-count" class="cart-badge">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile nav dropdown (no phone number here — it lives in the footer) -->
+  <div id="mobile-nav">
+    <a href="#menu"><span data-i18n="es">Carta</span><span data-i18n="en">Menu</span></a>
+    <a href="#gallery"><span data-i18n="es">Galería</span><span data-i18n="en">Gallery</span></a>
+    <a href="#location"><span data-i18n="es">Cómo llegar</span><span data-i18n="en">Find Us</span></a>
+  </div>
+</header>

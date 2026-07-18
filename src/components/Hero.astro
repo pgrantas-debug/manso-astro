@@ -1,0 +1,56 @@
+---
+import PhoneMockup from './PhoneMockup.astro';
+---
+<section id="top" class="relative flex min-h-[92svh] items-center overflow-hidden bg-ink pt-16 pb-6 md:min-h-[100svh] md:pt-20 md:pb-14">
+  <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+    <div class="hero-bg-orb hero-bg-orb-1"></div>
+    <div class="hero-bg-orb hero-bg-orb-2"></div>
+    <div class="hero-bg-grid"></div>
+  </div>
+
+  <div class="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-[minmax(138px,0.78fr)_minmax(0,1.22fr)] items-center gap-4 px-4 sm:gap-6 sm:px-5 md:grid-cols-[0.92fr_1.08fr] md:gap-10 md:px-8">
+    <div class="order-2 flex flex-col justify-center">
+      <span class="font-mark text-sm sm:text-lg md:text-2xl text-rust" data-i18n="es">Manilva, Costa del Sol</span>
+      <span class="font-mark text-sm sm:text-lg md:text-2xl text-rust" data-i18n="en">Manilva, Costa del Sol</span>
+
+      <h1 class="hero-title mt-2 md:mt-3 text-cream">
+        MANSO
+        <span class="block text-rust">HAMBURGUESERÍA</span>
+      </h1>
+
+      <span class="mt-2 md:mt-3 inline-flex w-fit items-center gap-2 rounded-full border border-cream/20 px-2.5 py-1 font-body text-[0.58rem] sm:text-[0.62rem] md:text-[0.65rem] font-bold uppercase tracking-[0.2em] text-cream/60">
+        Burger Gourmet
+      </span>
+
+      <p class="mt-4 md:mt-6 max-w-md font-body text-xs sm:text-sm md:text-lg text-cream/70">
+        <span data-i18n="es">170g de ternera tierna, pan artesano y sabores que no se contienen. Nombre manso. Sabor bravo.</span>
+        <span data-i18n="en">170g of tender beef, gourmet bread, and toppings that don't hold back. Tame name. Untamed flavor.</span>
+      </p>
+
+      <div class="mt-5 md:mt-8 flex flex-wrap items-center gap-2.5 md:gap-4">
+        <a href="#menu" class="focus-ring group inline-flex items-center gap-2 rounded-full bg-rust px-4 py-2.5 sm:px-5 sm:py-3 md:px-7 md:py-3.5 font-body text-sm md:text-base font-semibold text-cream transition-all duration-200 hover:bg-rust-dark hover:shadow-[0_10px_30px_rgba(181,75,42,0.4)]">
+          <span data-i18n="es">Haz tu pedido</span><span data-i18n="en">Build your order</span>
+        </a>
+        <a href="#menu" class="focus-ring font-body text-[0.68rem] sm:text-xs md:text-sm font-semibold uppercase tracking-[0.09em] md:tracking-wider text-cream/80 underline decoration-rust decoration-2 underline-offset-4 md:underline-offset-8 transition-colors hover:text-rust">
+          <span data-i18n="es">Ver la carta completa</span><span data-i18n="en">See the full menu</span>
+        </a>
+      </div>
+
+      <div class="mt-5 md:mt-10 flex items-center gap-2 md:gap-3 text-[0.67rem] sm:text-[0.72rem] md:text-sm text-cream/50">
+        <span class="h-px w-4 md:w-8 bg-cream/20"></span>
+        <span class="leading-tight" data-i18n="es">Abierto todos los días · 13:00–15:30 y 19:00–23:00</span>
+        <span class="leading-tight" data-i18n="en">Open every day · 1:00 PM–3:30 PM & 7:00 PM–11:00 PM</span>
+      </div>
+    </div>
+
+    <div class="hero-phone-wrap order-1 relative flex justify-start md:items-center md:justify-center">
+      <PhoneMockup
+        src="/videos/hero-story.mp4"
+        caption="@manso_laduquesa"
+      />
+      <span class="hero-phone-tag font-mark absolute rounded bg-rust px-4 py-1.5 text-sm text-cream shadow-lg">
+        <span data-i18n="es">Nombre manso. Sabor bravo.</span><span data-i18n="en">Nombre manso. Sabor bravo.</span>
+      </span>
+    </div>
+  </div>
+</section>
