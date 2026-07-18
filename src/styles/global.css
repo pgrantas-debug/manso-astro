@@ -46,6 +46,27 @@ body {
   display: block;
 }
 
+.hero-layout {
+  gap: 1rem;
+  grid-template-columns: minmax(128px, 0.9fr) minmax(0, 1.1fr);
+  grid-template-areas:
+    'heading heading'
+    'phone body';
+}
+
+.hero-heading-group {
+  grid-area: heading;
+}
+
+.hero-copy-body {
+  grid-area: body;
+  padding-top: 2rem;
+}
+
+.hero-phone-wrap {
+  grid-area: phone;
+}
+
 .hero-bg-orb {
   position: absolute;
   border-radius: 9999px;
@@ -79,6 +100,20 @@ body {
 }
 
 @media (min-width: 768px) {
+  .hero-layout {
+    gap: 2.5rem;
+    grid-template-columns: 0.92fr 1.08fr;
+    grid-template-areas:
+      'heading phone'
+      'body phone';
+  }
+
+  .hero-heading-group,
+  .hero-copy-body,
+  .hero-phone-wrap {
+    padding-top: 0;
+  }
+
   .hero-title {
     font-size: clamp(2.2rem, 5.25vw, 4.1rem);
   }
@@ -356,6 +391,24 @@ input[type="text"]:focus, input[type="tel"]:focus, textarea:focus { outline:none
   .hero-phone-wrap {
     margin-top: 0;
     padding-bottom: 1.8rem;
+  }
+
+  .hero-copy-body {
+    padding-top: 2.3rem;
+  }
+
+  .hero-body-text {
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
+  .hero-cta-row {
+    margin-top: 1.35rem;
+  }
+
+  .hero-hours-row {
+    margin-top: 1.15rem;
+    row-gap: 0.4rem;
   }
 
   .phone-mockup {
