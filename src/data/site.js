@@ -5,6 +5,7 @@
 export const restaurant = {
   name: 'Manso Hamburguesería',
   whatsappNumber: '34620521779',
+  smsNumber: '+34620521779',
   phone: '+34 620 52 17 79',
   instagram: 'https://instagram.com/manso_laduquesa/',
   instagramHandle: '@manso_laduquesa',
@@ -61,6 +62,12 @@ export const i18n = {
       },
       noteBeef: '170g de ternera tierna en pan artesano',
       noteOx: '170g de buey tierno en pan artesano',
+      friesIncluded: 'Todas las hamburguesas incluyen patatas fritas caseras.',
+      makeItDouble: 'Hazla doble',
+      doubleCtaBeef: 'DOBLE TERNERA',
+      doubleCtaOx: 'DOBLE BUEY',
+      doubleBeef: '+5€ (ternera)',
+      doubleOx: '+8€ (buey)',
     },
     gallery: {
       kicker: 'desde la parrilla',
@@ -90,6 +97,7 @@ export const i18n = {
       namePlaceholder: 'ej. Laura',
       address: 'Dirección de entrega',
       addressPlaceholder: 'Calle, número, piso, ciudad...',
+      doubleTag: 'doble',
       send: 'Enviar pedido por WhatsApp',
       hint: 'Añade al menos un producto para enviar tu pedido.',
     },
@@ -110,7 +118,7 @@ export const i18n = {
       kicker: 'Manilva, Costa del Sol',
       badge: 'Burger Gourmet',
       tagline:
-        "170g of tender beef, gourmet bread, and toppings that don't hold back. Tame name. Untamed flavor.",
+        'Ox and beef from our own farm, layered on gourmet bread with toppings that never hold back.',
       ctaPrimary: 'Build your order',
       ctaSecondary: 'See the full menu',
       hoursLine: 'Open every day · 1:00 PM–3:30 PM & 7:00 PM–11:00 PM',
@@ -141,6 +149,12 @@ export const i18n = {
       },
       noteBeef: '170g of tender beef on gourmet bread',
       noteOx: '170g of tender ox beef on gourmet bread',
+      friesIncluded: 'All burgers include homemade fries.',
+      makeItDouble: 'Make it double',
+      doubleCtaBeef: 'DOUBLE BEEF',
+      doubleCtaOx: 'DOUBLE OX',
+      doubleBeef: '+5€ (beef)',
+      doubleOx: '+8€ (ox)',
     },
     gallery: {
       kicker: 'from the grill',
@@ -170,6 +184,7 @@ export const i18n = {
       namePlaceholder: 'e.g. Laura',
       address: 'Delivery address',
       addressPlaceholder: 'Street, number, floor, city...',
+      doubleTag: 'double',
       send: 'Send order to WhatsApp',
       hint: 'Add at least one item to send your order.',
     },
@@ -186,4 +201,10 @@ export const i18n = {
 
 export function whatsappBaseLink(text) {
   return `https://wa.me/${restaurant.whatsappNumber}?text=${encodeURIComponent(text)}`;
+}
+
+export function smsBaseLink(text, isIOS = false) {
+  const recipient = restaurant.smsNumber || restaurant.phone.replace(/[^\d+]/g, '');
+  const separator = isIOS ? '&' : '?';
+  return `sms:${recipient}${separator}body=${encodeURIComponent(text)}`;
 }

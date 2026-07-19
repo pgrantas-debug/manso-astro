@@ -1,8 +1,12 @@
 ---
 import { restaurant } from '../data/site.js';
 ---
-<footer class="bg-cream2 px-5 py-10 md:px-8">
-  <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 border-t border-ink/10 pt-8 md:flex-row">
+<footer class="relative overflow-hidden bg-cream2 px-5 py-3 md:px-8 md:py-4">
+  <div class="pointer-events-none absolute inset-x-0 -bottom-20 flex justify-center" aria-hidden="true">
+    <img src="/logo/manso-logo.png" alt="" class="w-[17rem] opacity-[0.08] md:w-[26rem]" />
+  </div>
+
+  <div class="relative z-10 mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 border-t border-ink/10 pt-4 md:flex-row md:gap-4 md:pt-5">
     <div class="flex items-center gap-2.5 text-ink">
       <img src="/logo/manso-logo.png" alt="Manso logo" class="footer-logo-img" />
       <span class="flex flex-col leading-none">
@@ -17,7 +21,7 @@ import { restaurant } from '../data/site.js';
       {restaurant.address.line1}, {restaurant.address.line2} · {restaurant.phone}
     </p>
 
-    <a href={restaurant.instagram} target="_blank" rel="noopener noreferrer" class="font-body text-xs text-stone hover:text-rust">
+    <a href={restaurant.instagram} target="_blank" rel="noopener noreferrer" class="font-body text-xs text-stone transition-colors hover:text-rust">
       {restaurant.instagramHandle}
     </a>
   </div>

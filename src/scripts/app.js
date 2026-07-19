@@ -1,4 +1,4 @@
-import { restaurant, i18n, defaultLang, whatsappBaseLink } from '../data/site.js';
+import { restaurant, i18n, defaultLang, whatsappBaseLink, smsBaseLink } from '../data/site.js';
 import { MENU, STORIES } from '../data/menu.js';
 
 // ---------------------------------------------------------------------------
@@ -114,10 +114,29 @@ mobileNav?.querySelectorAll('a').forEach((link) => {
 // ---------------------------------------------------------------------------
 const panelsRoot = document.getElementById('menu-panels');
 const FLAT = {}; // itemId -> item data (for cart calculations)
+const DOUBLE_SURCHARGE = { beef: 5, ox: 8 };
+
+function isBurgerCategory(catId) {
+  return catId === 'beef' || catId === 'ox';
+}
 
 Object.entries(MENU).forEach(([catId, cat]) => {
   cat.items.forEach((item, idx) => {
-    FLAT[`${catId}-${idx}`] = item;
+    const itemId = `${catId}-${idx}`;
+    FLAT[itemId] = {
+      ...item,
+      price: item.price,
+      isDouble: false,
+    };
+
+    if (isBurgerCategory(catId)) {
+      const surcharge = DOUBLE_SURCHARGE[catId] || 0;
+      FLAT[`${itemId}--double`] = {
+        ...item,
+        price: item.price + surcharge,
+        isDouble: true,
+      };
+    }
   });
 });
 
@@ -136,19 +155,37 @@ function renderMenu() {
     if (cat.noteKey) {
       html += `<p class="mb-6 font-body text-sm italic text-stone">${t(`menu.${cat.noteKey}`)}</p>`;
     }
+    if (catId === 'beef' || catId === 'ox') {
+      const doubleKey = catId === 'beef' ? 'doubleBeef' : 'doubleOx';
+      html += `
+        <div class="menu-upgrade-note" role="note" aria-label="Burger upgrade note">
+          <p>${t('menu.friesIncluded')}</p>
+          <p>${t('menu.makeItDouble')}: <strong>${t(`menu.${doubleKey}`)}</strong></p>
+        </div>`;
+    }
 
     cat.items.forEach((item, idx) => {
       const itemId = `${catId}-${idx}`;
-      const qty = cart[itemId] || 0;
+      const isBurger = isBurgerCategory(catId);
+      const doubleKey = catId === 'beef' ? 'doubleBeef' : 'doubleOx';
+      const doubleCtaKey = catId === 'beef' ? 'doubleCtaBeef' : 'doubleCtaOx';
+      const doubleId = `${itemId}--double`;
+      const baseQty = cart[itemId] || 0;
+      const doubleQty = isBurger ? cart[doubleId] || 0 : 0;
+      const qty = baseQty + doubleQty;
       html += `
         <div class="menu-item ${qty > 0 ? 'in-cart' : ''}" data-row="${itemId}">
-          ${item.img ? `<img src="${item.img}" alt="${item.name[lang]}" loading="lazy" />` : ''}
           <div class="flex-1">
             <h3>${item.name[lang]}</h3>
             ${item.desc ? `<p class="desc">${item.desc[lang]}</p>` : ''}
           </div>
           <div class="add-controls">
             <span class="item-price">€${item.price.toFixed(2).replace('.00', '')}</span>
+            ${
+              isBurger
+                ? `<button class="double-btn focus-ring" data-add="${doubleId}" aria-label="${t('menu.makeItDouble')} ${item.name[lang]}" type="button"><span class="double-btn-title">${t(`menu.${doubleCtaKey}`)}</span><span class="double-btn-price">${t(`menu.${doubleKey}`)}</span></button>`
+                : ''
+            }
             <span class="qty-pill ${qty > 0 ? 'show' : ''}" data-qty-pill="${itemId}">x${qty}</span>
             <button class="add-btn focus-ring" data-add="${itemId}" aria-label="Add ${item.name[lang]}" type="button">+</button>
           </div>
@@ -211,7 +248,8 @@ const cartDrawer = document.getElementById('cart-drawer');
 const cartClose = document.getElementById('cart-close');
 const cartItemsRoot = document.getElementById('cart-items');
 const cartTotalEl = document.getElementById('cart-total');
-const sendBtn = document.getElementById('send-order');
+const sendWhatsAppBtn = document.getElementById('send-order-whatsapp');
+const sendSmsBtn = document.getElementById('send-order-sms');
 const cartHint = document.getElementById('cart-hint');
 const addressField = document.getElementById('address-field');
 const nameInput = document.getElementById('customer-name');
@@ -254,6 +292,11 @@ function changeQty(id, delta) {
   renderMenu();
 }
 
+function cartItemName(item) {
+  if (!item.isDouble) return item.name[lang];
+  return `${item.name[lang]} (${t('cart.doubleTag')})`;
+}
+
 function renderCart() {
   const ids = Object.keys(cart);
   const totalItems = ids.reduce((sum, id) => sum + cart[id], 0);
@@ -275,7 +318,7 @@ function renderCart() {
         return `
           <div class="flex items-center justify-between gap-3 border-b border-ink/10 py-3">
             <div class="flex-1">
-              <p class="font-body text-sm font-semibold text-ink">${item.name[lang]}</p>
+              <p class="font-body text-sm font-semibold text-ink">${cartItemName(item)}</p>
               <p class="font-mark text-sm text-rust">€${lineTotal}</p>
             </div>
             <div class="flex items-center gap-2">
@@ -293,7 +336,8 @@ function renderCart() {
       .join('');
   }
 
-  if (sendBtn) sendBtn.disabled = totalItems === 0;
+  if (sendWhatsAppBtn) sendWhatsAppBtn.disabled = totalItems === 0;
+  if (sendSmsBtn) sendSmsBtn.disabled = totalItems === 0;
   if (cartHint) cartHint.style.display = totalItems === 0 ? 'block' : 'none';
 }
 
@@ -319,20 +363,20 @@ orderTypeBtns.forEach((btn) => {
   });
 });
 
-sendBtn?.addEventListener('click', () => {
+function buildOrderMessage() {
   const ids = Object.keys(cart);
-  if (ids.length === 0) return;
+  if (ids.length === 0) return null;
 
   const name = nameInput?.value.trim() || '';
   const address = addressInput?.value.trim() || '';
 
   if (!name) {
     nameInput?.focus();
-    return;
+    return null;
   }
   if (orderType === 'delivery' && !address) {
     addressInput?.focus();
-    return;
+    return null;
   }
 
   const w = i18n[lang].whatsapp;
@@ -344,7 +388,7 @@ sendBtn?.addEventListener('click', () => {
     const item = FLAT[id];
     const qty = cart[id];
     const lineTotal = (item.price * qty).toFixed(2).replace('.00', '');
-    lines.push(`- ${qty}x ${item.name[lang]} (€${lineTotal})`);
+    lines.push(`- ${qty}x ${cartItemName(item)} (€${lineTotal})`);
   });
   const total = ids.reduce((sum, id) => sum + cart[id] * FLAT[id].price, 0).toFixed(2).replace('.00', '');
   lines.push('');
@@ -354,7 +398,23 @@ sendBtn?.addEventListener('click', () => {
   lines.push(`${w.orderTypeLabel}: ${orderType === 'delivery' ? i18n[lang].cart.delivery : i18n[lang].cart.pickup}`);
   if (orderType === 'delivery') lines.push(`${w.addressLabel}: ${address}`);
 
-  window.open(whatsappBaseLink(lines.join('\n')), '_blank');
+  return lines.join('\n');
+}
+
+sendWhatsAppBtn?.addEventListener('click', () => {
+  const message = buildOrderMessage();
+  if (!message) return;
+
+  window.open(whatsappBaseLink(message), '_blank');
+});
+
+sendSmsBtn?.addEventListener('click', () => {
+  const message = buildOrderMessage();
+  if (!message) return;
+
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  window.location.href = smsBaseLink(message, isIOS);
 });
 
 // ---------------------------------------------------------------------------
