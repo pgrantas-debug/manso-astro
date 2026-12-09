@@ -1,0 +1,361 @@
+---
+import { t, restaurant, type Lang } from '../data/site';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = t[lang].visita;
+
+const R = 118;
+const C = 2 * Math.PI * R;
+const toH = (s: string) => {
+  const [h, m] = s.split(':').map(Number);
+  return h + m / 60;
+};
+const arcs = restaurant.hours.map((h) => {
+  const a = toH(h.from);
+  const b = toH(h.to);
+  return { len: ((b - a) / 24) * C, off: -(a / 24) * C, ...h };
+});
+const ticks = Array.from({ length: 24 }, (_, i) => i);
+const hoursJson = JSON.stringify(restaurant.hours);
+const wa = `https://wa.me/${restaurant.whatsapp}`;
+---
+
+<section class="visita" id="visita" aria-labelledby="visita-title">
+  <div class="wrap visita__grid">
+    <div class="clock-col">
+      <p class="kicker rise">{c.kicker}</p>
+      <h2 class="display visita__title rise" id="visita-title" style="--d:.08s">{c.title}</h2>
+
+      <div class="clock rise" style="--d:.16s" data-clock={hoursJson} data-lang={lang}>
+        <svg viewBox="-150 -150 300 300" role="img" aria-labelledby="clock-desc">
+          <desc id="clock-desc">
+            {c.lunch} {restaurant.hours[0].from}–{restaurant.hours[0].to}, {c.dinner} {restaurant.hours[1].from}–{restaurant.hours[1].to}
+          </desc>
+          <circle r={R} class="clock__track" />
+          {
+            arcs.map((a) => (
+              <circle
+                r={R}
+                class="clock__open"
+                stroke-dasharray={`${a.len.toFixed(2)} ${C.toFixed(2)}`}
+                stroke-dashoffset={a.off.toFixed(2)}
+                transform="rotate(-90)"
+              />
+            ))
+          }
+          {
+            ticks.map((h) => (
+              <line
+                class:list={['clock__tick', { 'clock__tick--major': h % 6 === 0 }]}
+                x1="0"
+                y1={-(R - 14)}
+                x2="0"
+                y2={-(R - (h % 6 === 0 ? 26 : 20))}
+                transform={`rotate(${h * 15})`}
+              />
+            ))
+          }
+          {
+            [0, 6, 12, 18].map((h) => {
+              const ang = ((h * 15 - 90) * Math.PI) / 180;
+              return (
+                <text class="clock__num" x={(Math.cos(ang) * (R - 42)).toFixed(1)} y={(Math.sin(ang) * (R - 42) + 5).toFixed(1)}>
+                  {String(h).padStart(2, '0')}
+                </text>
+              );
+            })
+          }
+          <g class="clock__hand" data-hand>
+            <line x1="0" y1={-(R - 30)} x2="0" y2={-(R + 12)} />
+            <circle cy={-(R + 12)} r="4" />
+          </g>
+          <text class="clock__now" y="8" data-now>--:--</text>
+          <text class="clock__tz" y="34">Manilva</text>
+        </svg>
+        <p class="clock__status" aria-live="polite">
+          <span class="clock__dot" data-dot></span>
+          <span data-status>{c.lunch} {restaurant.hours[0].from}–{restaurant.hours[0].to}</span>
+        </p>
+      </div>
+
+      <dl class="hours rise" style="--d:.24s">
+        <div><dt>{c.lunch}</dt><dd>{restaurant.hours[0].from} – {restaurant.hours[0].to}</dd></div>
+        <div><dt>{c.dinner}</dt><dd>{restaurant.hours[1].from} – {restaurant.hours[1].to}</dd></div>
+      </dl>
+    </div>
+
+    <div class="place">
+      <figure class="place__photo unveil">
+        <img
+          src="/fotos/fachada-1000.webp"
+          srcset="/fotos/fachada-600.webp 600w, /fotos/fachada-1000.webp 1000w"
+          sizes="(max-width: 820px) 100vw, 55vw"
+          width="1000"
+          height="771"
+          alt={`${restaurant.name}, ${restaurant.street}`}
+          loading="lazy"
+        />
+      </figure>
+      <address class="place__addr rise">
+        <strong class="display">{restaurant.street}</strong>
+        <span>{restaurant.city} · {restaurant.area}</span>
+      </address>
+      <div class="place__actions rise" style="--d:.08s">
+        <a class="btn btn--fire" href={restaurant.maps} target="_blank" rel="noopener">{c.directions}</a>
+        <a class="btn btn--line" href={restaurant.phoneHref}>{c.call}</a>
+        <a class="btn btn--line" href={wa} target="_blank" rel="noopener">{c.whatsapp}</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap local">
+    <p class="kicker rise">{c.local}</p>
+    <div class="local__pair">
+      <figure class="unveil">
+        <img src="/fotos/salon-palmeras-1000.webp" srcset="/fotos/salon-palmeras-600.webp 600w, /fotos/salon-palmeras-1000.webp 1000w" sizes="(max-width: 820px) 100vw, 50vw" width="1000" height="771" alt="" loading="lazy" />
+      </figure>
+      <figure class="unveil">
+        <img src="/fotos/salon-madera-1000.webp" srcset="/fotos/salon-madera-600.webp 600w, /fotos/salon-madera-1000.webp 1000w" sizes="(max-width: 820px) 100vw, 50vw" width="1000" height="771" alt="" loading="lazy" />
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .visita {
+    padding: clamp(5rem, 11vw, 9rem) 0 clamp(4rem, 8vw, 6rem);
+    background: var(--bg-2);
+  }
+  .visita__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(2.5rem, 6vw, 6rem);
+    align-items: start;
+  }
+  .visita__title {
+    margin: 0.7rem 0 2rem;
+    font-size: clamp(3rem, 6vw, 5.8rem);
+  }
+  .clock {
+    position: relative;
+    width: min(100%, 22rem);
+  }
+  .clock svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .clock__track {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 14;
+  }
+  .clock__open {
+    fill: none;
+    stroke: var(--ember);
+    stroke-width: 14;
+    stroke-linecap: butt;
+  }
+  .clock__tick {
+    stroke: var(--ink-3);
+    stroke-width: 1;
+  }
+  .clock__tick--major {
+    stroke: var(--ink-2);
+    stroke-width: 1.6;
+  }
+  .clock__num {
+    fill: var(--ink-2);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    text-anchor: middle;
+    letter-spacing: 0.06em;
+  }
+  .clock__hand {
+    transition: transform 1.2s var(--ease);
+  }
+  .clock__hand line {
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .clock__hand circle {
+    fill: var(--ink);
+  }
+  .clock__now {
+    fill: var(--ink);
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 40px;
+    text-anchor: middle;
+    font-variant-numeric: tabular-nums;
+  }
+  .clock__tz {
+    fill: var(--ink-3);
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-anchor: middle;
+  }
+  .clock__status {
+    margin: 1rem 0 0;
+    justify-content: center;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+  .clock__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ink-3);
+  }
+  .clock__dot.is-open {
+    background: #5fd47b;
+    box-shadow: 0 0 0 0 rgb(95 212 123 / 0.6);
+    animation: ping 2s infinite;
+  }
+  @keyframes ping {
+    70% {
+      box-shadow: 0 0 0 10px rgb(95 212 123 / 0);
+    }
+  }
+  .hours {
+    margin: 2rem 0 0;
+    display: grid;
+    gap: 0;
+    max-width: 22rem;
+  }
+  .hours div {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.8rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .hours dt {
+    color: var(--ink-2);
+  }
+  .hours dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .place__photo {
+    margin: 0;
+    overflow: hidden;
+  }
+  .place__photo img {
+    width: 100%;
+    border-radius: 6px;
+  }
+  .place__addr {
+    display: grid;
+    gap: 0.3rem;
+    margin-top: 1.4rem;
+    font-style: normal;
+  }
+  .place__addr strong {
+    font-size: clamp(2rem, 3.6vw, 3.2rem);
+  }
+  .place__addr span {
+    color: var(--ink-2);
+  }
+  .place__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.4rem;
+  }
+
+  .local {
+    margin-top: clamp(4rem, 9vw, 7rem);
+  }
+  .local__pair {
+    margin-top: 1.2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(1rem, 3vw, 2rem);
+    align-items: start;
+  }
+  .local__pair figure {
+    margin: 0;
+    overflow: hidden;
+  }
+  .local__pair figure:last-child {
+    margin-top: clamp(2rem, 7vw, 6rem);
+  }
+  .local__pair img {
+    width: 100%;
+    border-radius: 6px;
+  }
+
+  @media (max-width: 820px) {
+    .visita__grid {
+      grid-template-columns: 1fr;
+    }
+    .clock {
+      margin-inline: auto;
+    }
+    .hours {
+      margin-inline: auto;
+    }
+    .local__pair {
+      grid-template-columns: 1fr;
+    }
+    .local__pair figure:last-child {
+      margin-top: 0;
+      width: 80%;
+      margin-left: auto;
+    }
+  }
+</style>
+
+<script>
+  import { t } from '../data/site';
+  const el = document.querySelector<HTMLElement>('[data-clock]')!;
+  const hours: { from: string; to: string }[] = JSON.parse(el.dataset.clock!);
+  const c = t[(el.dataset.lang as 'es' | 'en') ?? 'es'].visita;
+  const hand = el.querySelector<SVGGElement>('[data-hand]')!;
+  const nowEl = el.querySelector<SVGTextElement>('[data-now]')!;
+  const status = el.querySelector<HTMLElement>('[data-status]')!;
+  const dot = el.querySelector<HTMLElement>('[data-dot]')!;
+  const toH = (s: string) => {
+    const [h, m] = s.split(':').map(Number);
+    return h + m / 60;
+  };
+
+  // dabartinis laikas restorano laiko juostoje, nepriklausomai nuo lankytojo
+  function madridHour() {
+    const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+    const h = Number(p.find((x) => x.type === 'hour')!.value);
+    const m = Number(p.find((x) => x.type === 'minute')!.value);
+    return h + m / 60;
+  }
+
+  function update() {
+    const now = madridHour();
+    hand.style.transform = `rotate(${now * 15}deg)`;
+    const hh = Math.floor(now);
+    const mm = Math.round((now - hh) * 60);
+    nowEl.textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+    const open = hours.find((h) => now >= toH(h.from) && now < toH(h.to));
+    dot.classList.toggle('is-open', !!open);
+    if (open) {
+      status.textContent = `${c.openNow} · ${c.closesAt} ${open.to}`;
+    } else {
+      const next = hours.find((h) => toH(h.from) > now);
+      status.textContent = next ? `${c.closedNow} · ${c.opensAt} ${next.from}` : `${c.closedNow} · ${c.opensTomorrow} ${hours[0].from}`;
+    }
+  }
+  update();
+  setInterval(update, 60_000);
+</script>

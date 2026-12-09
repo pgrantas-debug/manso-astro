@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Hero from './Hero.astro';
+import Origen from './Origen.astro';
+import Carta from './Carta.astro';
+import Visita from './Visita.astro';
+import Pedido from './Pedido.astro';
+import Footer from './Footer.astro';
+import type { Lang } from '../data/site';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<Base lang={lang}>
+  <Header lang={lang} />
+  <main>
+    <Hero lang={lang} />
+    <Origen lang={lang} />
+    <Carta lang={lang} />
+    <Visita lang={lang} />
+  </main>
+  <Footer lang={lang} />
+  <Pedido lang={lang} />
+</Base>

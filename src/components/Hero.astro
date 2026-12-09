@@ -1,58 +1,360 @@
 ---
-import PhoneMockup from './PhoneMockup.astro';
+import ScrollSequence from './ScrollSequence.astro';
+import { t, type Lang } from '../data/site';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = t[lang].hero;
+
+// Sluoksnių etiketės: kada sluoksnis „nusileidžia“ (p, 0…1 per visą seką) ir kur jis guli paskutiniame kadre.
+// Pozicijos išmatuotos iš kadro 100 (1440×810): bandelė y .31, bekonas .46, sūris .56, mėsa .67.
+const tags = [
+  { ...c.layers[0], s: 0.15, e: 0.31, side: 'r', anchor: '0.628,0.67' },
+  { ...c.layers[1], s: 0.31, e: 0.47, side: 'l', anchor: '0.372,0.56' },
+  { ...c.layers[2], s: 0.47, e: 0.7, side: 'r', anchor: '0.64,0.46' },
+  { ...c.layers[3], s: 0.7, e: 0.86, side: 'l', anchor: '0.378,0.31' },
+];
+const label =
+  lang === 'es'
+    ? 'Animación: la hamburguesa La Esencial se monta capa a capa mientras haces scroll.'
+    : 'Animation: The Essential burger builds itself layer by layer as you scroll.';
 ---
-<section id="top" class="relative flex min-h-[92svh] items-center overflow-hidden bg-ink pt-16 pb-6 md:min-h-[100svh] md:pt-20 md:pb-14">
-  <div class="pointer-events-none absolute inset-0" aria-hidden="true">
-    <div class="hero-bg-orb hero-bg-orb-1"></div>
-    <div class="hero-bg-orb hero-bg-orb-2"></div>
-    <div class="hero-bg-grid"></div>
+
+<ScrollSequence
+  id="inicio"
+  label={label}
+  length={4.2}
+  background="#090804"
+  desktop={{ path: '/kino/burgeris/d/', count: 100, width: 1440, height: 810, scale: 0.9 }}
+  mobile={{ path: '/kino/burgeris/m/', count: 72, width: 720, height: 720, fit: 'contain', scale: 1.12, place: [0.5, 0.4] }}
+  class="hero"
+>
+  <div class="hero__vignette" aria-hidden="true"></div>
+
+  <div class="hero__intro">
+    <p class="kicker">{c.kicker}</p>
+    <h1 class="display hero__title">
+      <span>{c.h1a}</span>
+      <span class="accent">{c.h1b}</span>
+    </h1>
   </div>
 
-  <div class="hero-layout relative z-10 mx-auto grid w-full max-w-6xl items-start px-4 sm:px-5 md:items-center md:px-8">
-    <div class="hero-heading-group">
-      <span class="font-mark text-sm sm:text-lg md:text-2xl text-rust" data-i18n="es">Manilva, Costa del Sol</span>
-      <span class="font-mark text-sm sm:text-lg md:text-2xl text-rust" data-i18n="en">Manilva, Costa del Sol</span>
+  <ol class="hero__tags">
+    {
+      tags.map((g) => (
+        <li class={`tag tag--${g.side}`} data-anchor={g.anchor} style={`--s:${g.s};--e:${g.e}`}>
+          <span class="tag__line" aria-hidden="true" />
+          <span class="tag__body">
+            <span class="tag__n">{g.n}</span>
+            <strong class="tag__title">{g.title}</strong>
+            <span class="tag__text">{g.text}</span>
+          </span>
+        </li>
+      ))
+    }
+  </ol>
 
-      <h1 class="hero-title mt-2 md:mt-3 text-cream">
-        MANSO
-        <span class="block text-rust">HAMBURGUESERÍA</span>
-      </h1>
+  <div class="hero__rail" aria-hidden="true">
+    <span class="hero__rail-fill"></span>
+    {tags.map((g) => <i style={`--s:${g.s}`}>{g.n}</i>)}
+  </div>
 
-      <span class="mt-2 md:mt-3 inline-flex w-fit items-center gap-2 rounded-full border border-cream/20 px-2.5 py-1 font-body text-[0.58rem] sm:text-[0.62rem] md:text-[0.65rem] font-bold uppercase tracking-[0.2em] text-cream/60">
-        Burger Gourmet
-      </span>
-    </div>
+  <p class="hero__hint" aria-hidden="true">
+    <span>{c.scroll}</span>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+  </p>
 
-    <div class="hero-copy-body">
-      <p class="hero-body-text mt-4 md:mt-6 max-w-md font-body text-xs sm:text-sm md:text-lg text-cream/70">
-        <span data-i18n="es">Buey y ternera de nuestra propia granja, en pan gourmet y con ingredientes que van sin freno.</span>
-        <span data-i18n="en">Ox and beef from our own farm, layered on gourmet bread with toppings that never hold back.</span>
-      </p>
-
-      <div class="hero-cta-row mt-5 md:mt-8 flex flex-wrap items-center gap-2.5 md:gap-4">
-        <a href="#menu" class="focus-ring group inline-flex items-center gap-2 rounded-full bg-rust px-4 py-2.5 sm:px-5 sm:py-3 md:px-7 md:py-3.5 font-body text-sm md:text-base font-semibold text-cream transition-all duration-200 hover:bg-rust-dark hover:shadow-[0_10px_30px_rgba(181,75,42,0.4)]">
-          <span data-i18n="es">Haz tu pedido</span><span data-i18n="en">Build your order</span>
-        </a>
-        <a href="#menu" class="focus-ring font-body text-[0.68rem] sm:text-xs md:text-sm font-semibold uppercase tracking-[0.09em] md:tracking-wider text-cream/80 underline decoration-rust decoration-2 underline-offset-4 md:underline-offset-8 transition-colors hover:text-rust">
-          <span data-i18n="es">Ver la carta completa</span><span data-i18n="en">See the full menu</span>
-        </a>
-      </div>
-
-      <div class="hero-hours-row mt-5 md:mt-10 flex items-center gap-2 md:gap-3 text-[0.67rem] sm:text-[0.72rem] md:text-sm text-cream/50">
-        <span class="h-px w-4 md:w-8 bg-cream/20"></span>
-        <span class="leading-tight" data-i18n="es">Abierto todos los días · 13:00–15:30 y 19:00–23:00</span>
-        <span class="leading-tight" data-i18n="en">Open every day · 1:00 PM–3:30 PM & 7:00 PM–11:00 PM</span>
-      </div>
-    </div>
-
-    <div class="hero-phone-wrap relative flex justify-start md:items-center md:justify-center">
-      <PhoneMockup
-        src="/videos/hero-story.mp4"
-        caption="@manso_laduquesa"
-      />
-      <span class="hero-phone-tag font-mark absolute rounded bg-rust px-4 py-1.5 text-sm text-cream shadow-lg">
-        <span data-i18n="es">Nombre manso. Sabor bravo.</span><span data-i18n="en">Nombre manso. Sabor bravo.</span>
-      </span>
+  <div class="hero__done" data-hero-done>
+    <p class="kicker">{c.doneNote}</p>
+    <p class="display hero__done-name">{c.done}</p>
+    <p class="hero__done-price">{c.donePrice}</p>
+    <div class="hero__done-actions">
+      <button class="btn btn--fire" type="button" data-add-item="esencial" data-meat="beef" tabindex="-1">
+        {c.add}
+      </button>
+      <a class="btn btn--line" href="#carta" tabindex="-1">{c.seeMenu}</a>
     </div>
   </div>
-</section>
+</ScrollSequence>
+
+<style>
+  .hero__vignette {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 80% at 50% 50%, transparent 55%, rgb(9 8 4 / 0.55) 100%),
+      linear-gradient(to bottom, rgb(9 8 4 / 0.55), transparent 18%, transparent 78%, rgb(9 8 4 / 0.9));
+  }
+
+  /* pradžios antraštė — išnyksta, kai pradeda kristi pirmas sluoksnis */
+  .hero__intro {
+    position: absolute;
+    left: var(--pad);
+    top: 50%;
+    max-width: min(30vw, 26rem);
+    transform: translateY(calc(-50% - var(--p) * 120px));
+    opacity: clamp(0, calc(1 - (var(--p) - 0.05) * 9), 1);
+  }
+  .hero__title {
+    margin: 0.7rem 0 0;
+    font-size: clamp(3rem, 6.2vw, 6.6rem);
+  }
+  .hero__title span {
+    display: block;
+  }
+  .hero__title .accent {
+    font-size: 0.86em;
+    line-height: 1;
+    margin-top: 0.12em;
+  }
+
+  /* sluoksnių etiketės prie kadro taškų */
+  .hero__tags {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .tag {
+    position: absolute;
+    left: var(--ax, 50%);
+    top: var(--ay, 50%);
+    display: flex;
+    align-items: center;
+    --in: clamp(0, calc((var(--p) - var(--s)) * 14), 1);
+    --out: clamp(0, calc((0.88 - var(--p)) * 14), 1);
+    opacity: min(var(--in), var(--out));
+  }
+  .tag--r {
+    transform: translateY(-50%);
+  }
+  .tag--l {
+    flex-direction: row-reverse;
+    transform: translate(-100%, -50%);
+    text-align: right;
+  }
+  .tag__line {
+    width: clamp(3rem, 8vw, 8rem);
+    height: 1px;
+    background: linear-gradient(90deg, var(--ember-2), rgb(243 233 214 / 0.5));
+    transform: scaleX(var(--in));
+    transform-origin: left;
+    position: relative;
+  }
+  .tag--l .tag__line {
+    background: linear-gradient(270deg, var(--ember-2), rgb(243 233 214 / 0.5));
+    transform-origin: right;
+  }
+  .tag__line::before {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: -3px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ember-2);
+    box-shadow: 0 0 0 4px rgb(232 105 45 / 0.25);
+  }
+  .tag--l .tag__line::before {
+    left: auto;
+    right: -3px;
+  }
+  .tag__body {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0 1rem;
+    width: 15.5rem;
+  }
+  .tag__n {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--ember-2);
+  }
+  .tag__title {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 1.85rem;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .tag__text {
+    font-size: 0.92rem;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  /* progreso bėgelis dešinėje: kuris sluoksnis jau ant vietos */
+  .hero__rail {
+    position: absolute;
+    right: var(--pad);
+    top: 50%;
+    height: 34vh;
+    width: 1px;
+    transform: translateY(-50%);
+    background: var(--line);
+    opacity: clamp(0, calc((var(--p) - 0.08) * 10), 1);
+  }
+  .hero__rail-fill {
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(min(var(--p) / 0.86, 1) * 100%);
+    background: var(--ember-2);
+  }
+  .hero__rail i {
+    position: absolute;
+    right: 0.9rem;
+    top: calc(var(--s) / 0.86 * 100%);
+    transform: translateY(-50%);
+    font-style: normal;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--ink-3);
+    transition: color 0.3s;
+  }
+
+  .hero__hint {
+    position: absolute;
+    left: 50%;
+    bottom: max(1.6rem, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    opacity: clamp(0, calc(1 - var(--p) * 14), 1);
+  }
+  .hero__hint svg {
+    animation: nudge 1.8s var(--ease) infinite;
+  }
+  @keyframes nudge {
+    50% {
+      transform: translateY(5px);
+    }
+  }
+
+  /* pabaiga: burgeris sudėtas → pasiūlymas */
+  .hero__done {
+    position: absolute;
+    left: var(--pad);
+    top: 50%;
+    max-width: 24rem;
+    opacity: clamp(0, calc((var(--p) - 0.87) * 12), 1);
+    transform: translateY(calc(-50% + (1 - clamp(0, calc((var(--p) - 0.87) * 12), 1)) * 30px));
+  }
+  .hero__done-name {
+    margin: 0.5rem 0 0;
+    font-size: clamp(3rem, 5.5vw, 5.6rem);
+  }
+  .hero__done-price {
+    margin: 0.4rem 0 1.4rem;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 2.2rem;
+    color: var(--ember-2);
+  }
+  .hero__done-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    pointer-events: none;
+  }
+  :global(.hero.is-done) .hero__done-actions {
+    pointer-events: auto;
+  }
+
+  /* telefonas: etiketės tampa vienu keičiamu užrašu apačioje */
+  @media (max-aspect-ratio: 4/5), (max-width: 640px) {
+    .hero__vignette {
+      background: linear-gradient(to bottom, rgb(9 8 4 / 0.6), transparent 16%, transparent 62%, rgb(9 8 4 / 0.96) 86%);
+    }
+    .hero__intro {
+      top: auto;
+      bottom: 5.2rem;
+      transform: translateY(calc(var(--p) * 60px));
+      max-width: none;
+      right: var(--pad);
+    }
+    .hero__title {
+      font-size: clamp(2.6rem, 12vw, 3.6rem);
+    }
+    .tag,
+    .tag--l,
+    .tag--r {
+      left: var(--pad);
+      right: var(--pad);
+      top: auto;
+      bottom: 2rem;
+      transform: none;
+      flex-direction: row;
+      text-align: left;
+      opacity: min(var(--in), clamp(0, calc((var(--e) - var(--p)) * 14), 1));
+    }
+    .tag__line {
+      display: none;
+    }
+    .tag__body {
+      width: auto;
+      padding: 0;
+    }
+    .tag__title {
+      font-size: 2.2rem;
+    }
+    .hero__rail {
+      right: 0.9rem;
+      height: 26vh;
+    }
+    .hero__rail i {
+      display: none;
+    }
+    .hero__done {
+      top: auto;
+      bottom: 1.6rem;
+      right: var(--pad);
+      max-width: none;
+      transform: translateY(calc((1 - clamp(0, calc((var(--p) - 0.87) * 12), 1)) * 30px));
+    }
+    .hero__done-name {
+      font-size: 2.8rem;
+    }
+    .hero__done-price {
+      margin: 0.2rem 0 1rem;
+      font-size: 1.8rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tag,
+    .hero__intro,
+    .hero__hint,
+    .hero__rail {
+      display: none;
+    }
+    .hero__done {
+      opacity: 1;
+      transform: translateY(-50%);
+    }
+    .hero__done-actions {
+      pointer-events: auto;
+    }
+  }
+</style>
+
+<script>
+  const hero = document.getElementById('inicio')!;
+  const btns = hero.querySelectorAll<HTMLElement>('.hero__done-actions > *');
+  hero.addEventListener('kino:progress', (e) => {
+    const done = (e as CustomEvent).detail.p > 0.9;
+    if (done !== hero.classList.contains('is-done')) {
+      hero.classList.toggle('is-done', done);
+      btns.forEach((b) => (b.tabIndex = done ? 0 : -1));
+    }
+  });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) btns.forEach((b) => (b.tabIndex = 0));
+</script>

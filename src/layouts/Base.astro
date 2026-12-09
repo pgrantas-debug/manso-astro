@@ -1,0 +1,98 @@
+---
+import '@fontsource/big-shoulders-display/latin-700';
+import '@fontsource/big-shoulders-display/latin-900';
+import '@fontsource/big-shoulders-display/latin-ext-900';
+import '@fontsource/instrument-serif/latin-400-italic';
+import '@fontsource-variable/instrument-sans';
+import '../styles/global.css';
+import { restaurant, t, type Lang } from '../data/site';
+import { burgers } from '../data/menu';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = t[lang];
+const site = Astro.site?.toString().replace(/\/$/, '') ?? '';
+const canonical = `${site}${lang === 'es' ? '/' : '/en/'}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: restaurant.name,
+  servesCuisine: ['Hamburguesas', 'Burgers'],
+  priceRange: '€€',
+  telephone: restaurant.phone,
+  url: canonical,
+  image: `${site}/carta/esencial-800.webp`,
+  sameAs: [restaurant.instagram],
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: restaurant.street,
+    postalCode: '29692',
+    addressLocality: 'Manilva',
+    addressRegion: 'Málaga',
+    addressCountry: 'ES',
+  },
+  openingHoursSpecification: restaurant.hours.map((h) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    opens: h.from,
+    closes: h.to,
+  })),
+  hasMenu: {
+    '@type': 'Menu',
+    hasMenuSection: {
+      '@type': 'MenuSection',
+      name: lang === 'es' ? 'Hamburguesas' : 'Burgers',
+      hasMenuItem: burgers.map((b) => ({
+        '@type': 'MenuItem',
+        name: b.name[lang],
+        description: b.desc[lang],
+        offers: { '@type': 'Offer', price: b.beef, priceCurrency: 'EUR' },
+      })),
+    },
+  },
+};
+---
+
+<!doctype html>
+<html lang={c.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{c.meta.title}</title>
+    <meta name="description" content={c.meta.description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="es" href={`${site}/`} />
+    <link rel="alternate" hreflang="en" href={`${site}/en/`} />
+    <link rel="alternate" hreflang="x-default" href={`${site}/`} />
+    <meta name="theme-color" content="#090804" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="restaurant" />
+    <meta property="og:title" content={c.meta.title} />
+    <meta property="og:description" content={c.meta.description} />
+    <meta property="og:image" content={`${site}/og.jpg`} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_GB'} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <slot />
+    <script>
+      // .rise / .unveil elementai atsiranda, kai pasiekia ekraną
+      const io = new IntersectionObserver(
+        (es) => {
+          for (const e of es) {
+            if (e.isIntersecting) {
+              e.target.classList.add('is-in');
+              io.unobserve(e.target);
+            }
+          }
+        },
+        { rootMargin: '0px 0px -12% 0px', threshold: 0.12 }
+      );
+      document.querySelectorAll('.rise, .unveil').forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+{
+  // Manso Hamburguesería — statinė Astro svetainė (Cloudflare Workers + Static Assets).
+  // Build: `npm run build` → ./dist. Deploy: Workers Builds iš GitHub (pgrantas-debug/manso-astro, šaka main).
+  "name": "manso-astro",
+  "workers_dev": true,
+  "compatibility_date": "2025-06-05",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

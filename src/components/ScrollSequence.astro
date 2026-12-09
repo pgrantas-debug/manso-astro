@@ -1,0 +1,316 @@
+---
+/**
+ * ScrollSequence — kadrų seka, valdoma scroll'u (kino-studija).
+ *
+ * Kadrai paruošiami įrankiu `irankiai/kadrai.py` (video → WebP + manifest.json).
+ * Sekcija „prilimpa“ prie ekrano, o leidžiantis žemyn canvas'e piešiami kadrai 0 → N.
+ *
+ * Sinchronizacija su kitais elementais:
+ *  - sekcijai nuolat nustatomas CSS kintamasis --p (0…1), todėl tekstus galima rodyti vien CSS:
+ *      opacity: clamp(0, (var(--p) - .3) * 8, 1);
+ *  - elementai su data-anchor="x,y" (kadro koordinatės 0…1) pozicionuojami ant to paties
+ *    kadro taško kaip canvas'e (tas pats „cover“ skaičiavimas) — etiketėms prie sluoksnių;
+ *  - siunčiamas įvykis `kino:progress` su { p, frame }.
+ *
+ * Telefonui (siauras/vertikalus ekranas) naudojamas atskiras kadrų rinkinys `mobile`.
+ * prefers-reduced-motion: rodomas tik paskutinis kadras, --p = 1.
+ */
+interface FrameSet {
+  /** aplankas su kadrais public/ viduje, pvz. "/kino/burgeris/d/" */
+  path: string;
+  count: number;
+  width: number;
+  height: number;
+  /** failo plėtinys, numatyta webp */
+  ext?: string;
+  /** kadro taškas (0…1), kuris turi likti matomas apkarpant, numatyta [0.5, 0.5] */
+  focus?: [number, number];
+  /** 'cover' (numatyta) užpildo ekraną; 'contain' — visas kadras telpa (fonas turi sutapti su puslapiu) */
+  fit?: 'cover' | 'contain';
+  /** papildomas mastelis (pvz. 0.9 — šiek tiek mažiau už cover) */
+  scale?: number;
+  /** kur ekrane atsiduria kadro centras, kai kadras mažesnis už ekraną (0…1), numatyta [0.5, 0.5] */
+  place?: [number, number];
+  /** kadrai, kai kadrų koordinatės etiketėms skiriasi nuo desktop (pvz. telefono apkarpymas) */
+  anchorMap?: { x0: number; x1: number; y0: number; y1: number };
+}
+
+interface Props {
+  id: string;
+  desktop: FrameSet;
+  mobile?: FrameSet;
+  /** kiek ekrano aukščių trunka animacija, numatyta 3.5 */
+  length?: number;
+  /** sekcijos fono spalva (turi sutapti su kadrų fonu) */
+  background?: string;
+  /** aprašas ekrano skaitytuvams */
+  label: string;
+  class?: string;
+}
+
+const { id, desktop, mobile, length = 3.5, background = '#0f0c0a', label, class: cls } = Astro.props;
+const ext = (s: FrameSet) => s.ext ?? 'webp';
+const pad = (n: number) => String(n).padStart(4, '0');
+const firstD = `${desktop.path}${pad(1)}.${ext(desktop)}`;
+const lastD = `${desktop.path}${pad(desktop.count)}.${ext(desktop)}`;
+const config = JSON.stringify({ desktop, mobile: mobile ?? null });
+---
+
+<section
+  class:list={['kino', cls]}
+  id={id}
+  data-kino={config}
+  style={`--kino-len:${length};--kino-bg:${background};--p:0`}
+  aria-label={label}
+>
+  <div class="kino__stage">
+    <canvas class="kino__canvas" role="img" aria-label={label}></canvas>
+    <noscript>
+      <img class="kino__fallback" src={lastD} alt={label} width={desktop.width} height={desktop.height} />
+    </noscript>
+    <div class="kino__layer">
+      <slot />
+    </div>
+  </div>
+  <link rel="preload" as="image" href={firstD} fetchpriority="high" />
+</section>
+
+<style>
+  .kino {
+    position: relative;
+    height: calc(var(--kino-len) * 100svh);
+    background: var(--kino-bg);
+  }
+  .kino__stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    contain: layout paint;
+  }
+  .kino__canvas,
+  .kino__fallback {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+  .kino__layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .kino__layer :global(a),
+  .kino__layer :global(button) {
+    pointer-events: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kino {
+      height: 100svh;
+    }
+  }
+</style>
+
+<script>
+  type FrameSet = {
+    path: string;
+    count: number;
+    width: number;
+    height: number;
+    ext?: string;
+    focus?: [number, number];
+    fit?: 'cover' | 'contain';
+    scale?: number;
+    place?: [number, number];
+  };
+
+  const pad = (n: number) => String(n).padStart(4, '0');
+
+  /** Kadrų įkėlimo eilė: 1, paskutinis, tada vis tankesni žingsniai — seka iškart „veikia“, o paskui tampa sklandi. */
+  function loadOrder(count: number): number[] {
+    const seen = new Set<number>();
+    const out: number[] = [];
+    const push = (i: number) => {
+      if (i >= 0 && i < count && !seen.has(i)) {
+        seen.add(i);
+        out.push(i);
+      }
+    };
+    push(0);
+    push(count - 1);
+    for (const step of [16, 8, 4, 2, 1]) for (let i = 0; i < count; i += step) push(i);
+    return out;
+  }
+
+  class Sequence {
+    el: HTMLElement;
+    canvas: HTMLCanvasElement;
+    ctx: CanvasRenderingContext2D;
+    set!: FrameSet;
+    frames: (HTMLImageElement | null)[] = [];
+    target = 0;
+    current = 0;
+    drawn = -1;
+    reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    anchors: HTMLElement[];
+    raf = 0;
+    cover = { s: 1, ox: 0, oy: 0 };
+    loadToken = 0;
+    desktopPath = '';
+    bg = '#000';
+
+    constructor(el: HTMLElement) {
+      this.el = el;
+      this.canvas = el.querySelector('canvas')!;
+      this.ctx = this.canvas.getContext('2d', { alpha: false })!;
+      this.anchors = [...el.querySelectorAll<HTMLElement>('[data-anchor]')];
+      const cfg = JSON.parse(el.dataset.kino!);
+      this.desktopPath = cfg.desktop.path;
+      this.bg = getComputedStyle(el).getPropertyValue('--kino-bg').trim() || '#000';
+      const pick = () => {
+        const narrow = matchMedia('(max-aspect-ratio: 4/5), (max-width: 640px)').matches;
+        return narrow && cfg.mobile ? cfg.mobile : cfg.desktop;
+      };
+      this.useSet(pick());
+      let resizeT = 0;
+      addEventListener('resize', () => {
+        clearTimeout(resizeT);
+        resizeT = window.setTimeout(() => {
+          const next = pick();
+          if (next.path !== this.set.path) this.useSet(next);
+          this.resize();
+        }, 120);
+      });
+      addEventListener('scroll', () => this.onScroll(), { passive: true });
+      this.resize();
+      this.onScroll();
+    }
+
+    useSet(set: FrameSet) {
+      this.set = set;
+      this.frames = new Array(set.count).fill(null);
+      this.drawn = -1;
+      const token = ++this.loadToken;
+      const order = this.reduced ? [set.count - 1] : loadOrder(set.count);
+      const ext = set.ext ?? 'webp';
+      // 6 lygiagretūs įkėlimai — neužkemša tinklo, bet seka užsipildo greitai
+      let next = 0;
+      const worker = async () => {
+        while (next < order.length && token === this.loadToken) {
+          const i = order[next++];
+          const img = new Image();
+          img.decoding = 'async';
+          img.src = `${set.path}${pad(i + 1)}.${ext}`;
+          try {
+            await img.decode();
+          } catch {
+            continue;
+          }
+          if (token !== this.loadToken) return;
+          this.frames[i] = img;
+          if (i === Math.round(this.current) || this.drawn === -1) this.request();
+        }
+      };
+      for (let k = 0; k < 6; k++) worker();
+    }
+
+    resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = this.canvas.clientWidth;
+      const h = this.canvas.clientHeight;
+      this.canvas.width = Math.round(w * dpr);
+      this.canvas.height = Math.round(h * dpr);
+      const { width: fw, height: fh, focus = [0.5, 0.5], fit = 'cover', scale = 1, place = [0.5, 0.5] } = this.set;
+      const cw = this.canvas.width;
+      const ch = this.canvas.height;
+      const s = (fit === 'contain' ? Math.min(cw / fw, ch / fh) : Math.max(cw / fw, ch / fh)) * scale;
+      const dw = fw * s;
+      const dh = fh * s;
+      // didesnis už ekraną → apkarpom aplink focus; mažesnis → dedam ties place
+      const ox = dw > cw ? Math.min(0, Math.max(cw - dw, cw / 2 - focus[0] * dw)) : place[0] * cw - dw / 2;
+      const oy = dh > ch ? Math.min(0, Math.max(ch - dh, ch / 2 - focus[1] * dh)) : place[1] * ch - dh / 2;
+      this.cover = { s, ox, oy };
+      this.placeAnchors(dpr);
+      this.drawn = -1;
+      this.request();
+    }
+
+    placeAnchors(dpr: number) {
+      const { s, ox, oy } = this.cover;
+      const mobile = this.set.path !== this.desktopPath;
+      for (const a of this.anchors) {
+        const raw = (mobile && a.dataset.anchorMobile) || a.dataset.anchor!;
+        const [x, y] = raw.split(',').map(Number);
+        a.style.setProperty('--ax', `${(ox + x * this.set.width * s) / dpr}px`);
+        a.style.setProperty('--ay', `${(oy + y * this.set.height * s) / dpr}px`);
+      }
+    }
+
+    onScroll() {
+      const r = this.el.getBoundingClientRect();
+      const span = r.height - innerHeight;
+      const p = this.reduced ? 1 : span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
+      this.el.style.setProperty('--p', p.toFixed(4));
+      this.target = p * (this.set.count - 1);
+      this.el.dispatchEvent(new CustomEvent('kino:progress', { detail: { p } }));
+      this.request();
+    }
+
+    request() {
+      if (!this.raf) this.raf = requestAnimationFrame(() => this.tick());
+    }
+
+    nearest(i: number) {
+      if (this.frames[i]) return i;
+      for (let d = 1; d < this.frames.length; d++) {
+        if (this.frames[i - d]) return i - d;
+        if (this.frames[i + d]) return i + d;
+      }
+      return -1;
+    }
+
+    /** kai kadras mažesnis už ekraną, jo kraštai sulyginami su fonu — nesimato „dėžutės“ */
+    feather(ox: number, oy: number, dw: number, dh: number) {
+      const ctx = this.ctx;
+      const W = this.canvas.width;
+      const H = this.canvas.height;
+      const edge = (x0: number, y0: number, x1: number, y1: number, rx: number, ry: number, rw: number, rh: number) => {
+        const g = ctx.createLinearGradient(x0, y0, x1, y1);
+        g.addColorStop(0, this.bg);
+        g.addColorStop(1, this.bg + '00');
+        ctx.fillStyle = g;
+        ctx.fillRect(rx, ry, rw, rh);
+      };
+      const fy = dh * 0.14;
+      const fx = dw * 0.14;
+      if (oy > 0.5) edge(0, oy, 0, oy + fy, 0, oy, W, fy);
+      if (oy + dh < H - 0.5) edge(0, oy + dh, 0, oy + dh - fy, 0, oy + dh - fy, W, fy);
+      if (ox > 0.5) edge(ox, 0, ox + fx, 0, ox, 0, fx, H);
+      if (ox + dw < W - 0.5) edge(ox + dw, 0, ox + dw - fx, 0, ox + dw - fx, 0, fx, H);
+    }
+
+    tick() {
+      this.raf = 0;
+      // švelnus „inercijos“ priartėjimas prie tikslo — be trūkčiojimo greitai scrollinant
+      const diff = this.target - this.current;
+      this.current = Math.abs(diff) < 0.05 ? this.target : this.current + diff * 0.22;
+      const idx = this.nearest(Math.round(this.current));
+      if (idx >= 0 && idx !== this.drawn) {
+        const img = this.frames[idx]!;
+        const { s, ox, oy } = this.cover;
+        this.ctx.fillStyle = this.bg;
+        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        const dw = this.set.width * s;
+        const dh = this.set.height * s;
+        this.ctx.drawImage(img, ox, oy, dw, dh);
+        this.feather(ox, oy, dw, dh);
+        this.drawn = idx;
+      }
+      if (this.current !== this.target) this.request();
+    }
+  }
+
+  for (const el of document.querySelectorAll<HTMLElement>('[data-kino]')) new Sequence(el);
+</script>

@@ -1,64 +1,242 @@
 ---
-import HornMark from './HornMark.astro';
+import { t, restaurant, type Lang } from '../data/site';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = t[lang];
+const base = lang === 'es' ? '/' : '/en/';
 ---
-<header class="fixed top-0 z-30 w-full border-b border-ink/10 bg-cream/95 backdrop-blur-md">
-  <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-8">
-    <a href="#top" class="focus-ring flex items-center gap-2.5 text-ink shrink-0">
-      <img
-        src="/logo/manso-logo.png"
-        alt="Manso logo"
-        class="header-logo-img"
-        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-      />
-      <span class="header-logo-fallback" aria-hidden="true" style="display:none;">
-        <HornMark class="h-6 w-14 md:h-7 md:w-16" color="#1E1810" />
-      </span>
-      <span class="flex flex-col leading-none">
-        <span class="font-display text-lg md:text-xl tracking-wide">MANSO</span>
-        <span class="mt-0.5 font-body text-[0.5rem] md:text-[0.6rem] font-semibold uppercase tracking-[0.18em] md:tracking-[0.2em] text-stone/90">
-          Burger Gourmet
-        </span>
-      </span>
-    </a>
 
-    <nav class="hidden items-center gap-8 md:flex">
-      <a href="#menu" class="focus-ring font-body text-sm font-medium uppercase tracking-wider text-ink/70 transition-colors duration-200 hover:text-rust">
-        <span data-i18n="es">Carta</span><span data-i18n="en">Menu</span>
-      </a>
-      <a href="#gallery" class="focus-ring font-body text-sm font-medium uppercase tracking-wider text-ink/70 transition-colors duration-200 hover:text-rust">
-        <span data-i18n="es">Galería</span><span data-i18n="en">Gallery</span>
-      </a>
-      <a href="#location" class="focus-ring font-body text-sm font-medium uppercase tracking-wider text-ink/70 transition-colors duration-200 hover:text-rust">
-        <span data-i18n="es">Cómo llegar</span><span data-i18n="en">Find Us</span>
-      </a>
-    </nav>
+<header class="top" data-top>
+  <a class="top__lang" href={c.other.href} hreflang={c.other.lang} lang={c.other.lang}>
+    <span class="top__lang-now">{lang.toUpperCase()}</span>
+    <span class="top__lang-sep" aria-hidden="true">/</span>
+    <span>{c.other.label}</span>
+  </a>
 
-    <div class="flex items-center gap-2">
-      <button id="lang-toggle" class="lang-toggle focus-ring" type="button" aria-label="Switch language">
-        <span data-i18n="es">EN</span><span data-i18n="en">ES</span>
-      </button>
+  <a class="top__logo" href={base} aria-label={restaurant.name}>
+    <img src="/logo/manso-blanco.png" alt="" width="64" height="64" />
+  </a>
 
-      <button id="mobile-menu-btn" class="header-menu-btn focus-ring md:hidden" type="button" aria-label="Open menu" aria-expanded="false">
-        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path id="menu-icon-path" d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/>
-        </svg>
-      </button>
-
-      <button id="cart-fab" class="header-cart-btn focus-ring" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle>
-          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" stroke-linecap="round" stroke-linejoin="round"></path>
-        </svg>
-        <span data-i18n="es">Cesta</span><span data-i18n="en">Cart</span>
-        <span id="cart-count" class="cart-badge">0</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- Mobile nav dropdown (no phone number here — it lives in the footer) -->
-  <div id="mobile-nav">
-    <a href="#menu"><span data-i18n="es">Carta</span><span data-i18n="en">Menu</span></a>
-    <a href="#gallery"><span data-i18n="es">Galería</span><span data-i18n="en">Gallery</span></a>
-    <a href="#location"><span data-i18n="es">Cómo llegar</span><span data-i18n="en">Find Us</span></a>
+  <div class="top__right">
+    <button class="top__bag" type="button" data-open-order aria-label={c.pedido.open}>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z" />
+        <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+      </svg>
+      <span class="top__count" data-count hidden>0</span>
+    </button>
+    <button class="top__burger" type="button" aria-expanded="false" aria-controls="nav" data-nav-toggle>
+      <span class="sr-only">{c.nav.menu}</span>
+      <span class="top__lines" aria-hidden="true"><i></i><i></i></span>
+    </button>
   </div>
 </header>
+
+<nav class="nav" id="nav" aria-label={c.nav.menu} data-nav hidden>
+  <ol class="nav__list">
+    <li><a href="#carta" data-nav-link><span>01</span>{c.nav.carta}</a></li>
+    <li><a href="#origen" data-nav-link><span>02</span>{c.nav.origen}</a></li>
+    <li><a href="#visita" data-nav-link><span>03</span>{c.nav.visita}</a></li>
+  </ol>
+  <div class="nav__foot">
+    <p>{restaurant.street} · {restaurant.area}</p>
+    <p>
+      <a href={restaurant.phoneHref}>{restaurant.phone}</a> ·
+      <a href={restaurant.instagram} target="_blank" rel="noopener">{restaurant.instagramHandle}</a>
+    </p>
+  </div>
+</nav>
+
+<style>
+  .top {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: max(0.9rem, env(safe-area-inset-top)) var(--pad) 0.9rem;
+    transition:
+      background 0.4s,
+      padding 0.4s var(--ease);
+  }
+  .top.is-solid {
+    background: rgb(9 8 4 / 0.82);
+    backdrop-filter: blur(12px);
+    padding-block: 0.55rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .top__lang {
+    justify-self: start;
+    display: inline-flex;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-decoration: none;
+    color: var(--ink-2);
+    padding: 0.6rem 0.2rem;
+  }
+  .top__lang-now {
+    color: var(--ink);
+  }
+  .top__lang:hover span:last-child {
+    color: var(--ember-2);
+  }
+  .top__logo img {
+    width: 56px;
+    height: 56px;
+    transition: width 0.4s var(--ease), height 0.4s var(--ease);
+  }
+  .top.is-solid .top__logo img {
+    width: 42px;
+    height: 42px;
+  }
+  .top__right {
+    justify-self: end;
+    display: flex;
+    gap: 0.35rem;
+    align-items: center;
+  }
+  .top__bag,
+  .top__burger {
+    position: relative;
+    width: 2.9rem;
+    height: 2.9rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: rgb(9 8 4 / 0.4);
+  }
+  .top__count {
+    position: absolute;
+    top: -0.2rem;
+    right: -0.2rem;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 0.3rem;
+    border-radius: 999px;
+    background: var(--ember);
+    color: #1a0d05;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    text-align: center;
+  }
+  .top__count.bump {
+    animation: bump 0.45s var(--ease);
+  }
+  @keyframes bump {
+    40% {
+      transform: scale(1.45);
+    }
+  }
+  .top__lines {
+    width: 18px;
+    height: 10px;
+    position: relative;
+  }
+  .top__lines i {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1.6px;
+    background: currentColor;
+    transition: transform 0.35s var(--ease), top 0.35s var(--ease);
+  }
+  .top__lines i:first-child {
+    top: 0;
+  }
+  .top__lines i:last-child {
+    top: 8px;
+  }
+  [aria-expanded='true'] .top__lines i:first-child {
+    top: 4px;
+    transform: rotate(45deg);
+  }
+  [aria-expanded='true'] .top__lines i:last-child {
+    top: 4px;
+    transform: rotate(-45deg);
+  }
+
+  .nav {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: var(--bg-2);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6rem var(--pad) 2rem;
+    clip-path: circle(0% at calc(100% - 3rem) 2.4rem);
+    transition: clip-path 0.7s var(--ease);
+  }
+  .nav.is-open {
+    clip-path: circle(150% at calc(100% - 3rem) 2.4rem);
+  }
+  .nav__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav__list a {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    font-family: var(--display);
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: clamp(2.8rem, 9vw, 6.5rem);
+    line-height: 1.02;
+    text-decoration: none;
+  }
+  .nav__list a span {
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ember-2);
+  }
+  .nav__list a:hover {
+    color: var(--ember-2);
+  }
+  .nav__foot {
+    margin-top: auto;
+    color: var(--ink-2);
+    font-size: 0.92rem;
+  }
+  .nav__foot p {
+    margin: 0.2rem 0;
+  }
+</style>
+
+<script>
+  const top = document.querySelector<HTMLElement>('[data-top]')!;
+  const nav = document.querySelector<HTMLElement>('[data-nav]')!;
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]')!;
+  const onScroll = () => top.classList.toggle('is-solid', scrollY > innerHeight * 0.6);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  const setNav = (open: boolean) => {
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open) {
+      nav.hidden = false;
+      requestAnimationFrame(() => nav.classList.add('is-open'));
+      document.documentElement.style.overflow = 'hidden';
+    } else {
+      nav.classList.remove('is-open');
+      document.documentElement.style.overflow = '';
+      setTimeout(() => {
+        if (toggle.getAttribute('aria-expanded') === 'false') nav.hidden = true;
+      }, 700);
+    }
+  };
+  toggle.addEventListener('click', () => setNav(toggle.getAttribute('aria-expanded') !== 'true'));
+  nav.querySelectorAll('[data-nav-link]').forEach((a) => a.addEventListener('click', () => setNav(false)));
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') setNav(false);
+  });
+</script>

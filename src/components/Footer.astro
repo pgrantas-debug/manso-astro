@@ -1,28 +1,65 @@
 ---
-import { restaurant } from '../data/site.js';
+import { t, restaurant, type Lang } from '../data/site';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = t[lang];
 ---
-<footer class="relative overflow-hidden bg-cream2 px-5 py-3 md:px-8 md:py-4">
-  <div class="pointer-events-none absolute inset-x-0 -bottom-20 flex justify-center" aria-hidden="true">
-    <img src="/logo/manso-logo.png" alt="" class="w-[17rem] opacity-[0.08] md:w-[26rem]" />
-  </div>
 
-  <div class="relative z-10 mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 border-t border-ink/10 pt-4 md:flex-row md:gap-4 md:pt-5">
-    <div class="flex items-center gap-2.5 text-ink">
-      <img src="/logo/manso-logo.png" alt="Manso logo" class="footer-logo-img" />
-      <span class="flex flex-col leading-none">
-        <span class="font-display text-lg tracking-wide">MANSO</span>
-        <span class="font-body text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-stone">
-          Burger Gourmet
-        </span>
-      </span>
+<footer class="foot">
+  <div class="wrap foot__grid">
+    <p class="display foot__word" aria-hidden="true">Manso</p>
+    <div class="foot__info">
+      <img src="/logo/manso-blanco.png" alt={restaurant.name} width="72" height="72" loading="lazy" />
+      <p>{restaurant.street}<br />{restaurant.city}</p>
+      <p>
+        <a href={restaurant.phoneHref}>{restaurant.phone}</a><br />
+        <a href={restaurant.instagram} target="_blank" rel="noopener">{restaurant.instagramHandle}</a>
+      </p>
+      <p class="foot__made">© {new Date().getFullYear()} {restaurant.name} · {c.footer.made}</p>
     </div>
-
-    <p class="text-center font-body text-sm text-stone">
-      {restaurant.address.line1}, {restaurant.address.line2} · {restaurant.phone}
-    </p>
-
-    <a href={restaurant.instagram} target="_blank" rel="noopener noreferrer" class="font-body text-xs text-stone transition-colors hover:text-rust">
-      {restaurant.instagramHandle}
-    </a>
   </div>
 </footer>
+
+<style>
+  .foot {
+    padding: clamp(3rem, 8vw, 6rem) 0 calc(2rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .foot__grid {
+    display: grid;
+    gap: 2rem;
+  }
+  .foot__word {
+    margin: 0;
+    font-size: clamp(6rem, 26vw, 24rem);
+    line-height: 0.78;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(243 233 214 / 0.22);
+  }
+  .foot__info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 3rem;
+    align-items: start;
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+  .foot__info p {
+    margin: 0;
+  }
+  .foot__info a {
+    text-decoration: none;
+  }
+  .foot__info a:hover {
+    color: var(--ember-2);
+  }
+  .foot__made {
+    margin-left: auto !important;
+    align-self: end;
+    font-size: 0.8rem;
+    color: var(--ink-3);
+  }
+</style>
