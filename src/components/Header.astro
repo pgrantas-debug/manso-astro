@@ -2,13 +2,15 @@
 import { t, restaurant, type Lang } from '../data/site';
 interface Props {
   lang: Lang;
+  /** kai hero šviesus — viršuje tamsūs elementai, kol header netampa „solid“ */
+  tone?: 'light' | 'dark';
 }
-const { lang } = Astro.props;
+const { lang, tone = 'dark' } = Astro.props;
 const c = t[lang];
 const base = lang === 'es' ? '/' : '/en/';
 ---
 
-<header class="top" data-top>
+<header class:list={["top", { "top--onlight": tone === "light" }]} data-top>
   <a class="top__lang" href={c.other.href} hreflang={c.other.lang} lang={c.other.lang}>
     <span class="top__lang-now">{lang.toUpperCase()}</span>
     <span class="top__lang-sep" aria-hidden="true">/</span>
@@ -67,6 +69,23 @@ const base = lang === 'es' ? '/' : '/en/';
     backdrop-filter: blur(12px);
     padding-block: 0.55rem;
     border-bottom: 1px solid var(--line);
+  }
+  .top--onlight:not(.is-solid) {
+    color: #2a160d;
+  }
+  .top--onlight:not(.is-solid) .top__lang {
+    color: #6b5a46;
+  }
+  .top--onlight:not(.is-solid) .top__lang-now {
+    color: #2a160d;
+  }
+  .top--onlight:not(.is-solid) .top__logo img {
+    filter: invert(1) sepia(1) saturate(2) hue-rotate(-20deg) brightness(0.35);
+  }
+  .top--onlight:not(.is-solid) .top__bag,
+  .top--onlight:not(.is-solid) .top__burger {
+    border-color: rgb(42 22 13 / 0.25);
+    background: rgb(239 229 210 / 0.5);
   }
   .top__lang {
     justify-self: start;
@@ -210,13 +229,45 @@ const base = lang === 'es' ? '/' : '/en/';
   .nav__foot p {
     margin: 0.2rem 0;
   }
+
+  /* v3 temos */
+  :global(html[data-theme]) .top.is-solid {
+    background: color-mix(in srgb, var(--a-bg) 90%, transparent);
+  }
+  :global(html[data-theme]) .top__logo img {
+    filter: var(--a-logo);
+  }
+  :global(html[data-theme]) .top__bag,
+  :global(html[data-theme]) .top__burger {
+    background: color-mix(in srgb, var(--a-bg) 55%, transparent);
+    border-color: color-mix(in srgb, var(--a-ink) 22%, transparent);
+  }
+  :global(html[data-theme]) .top__count {
+    background: var(--a-acc);
+    color: var(--a-on);
+  }
+  :global(html[data-theme]) .nav {
+    background: var(--band-bg);
+    color: var(--band-ink);
+  }
+  :global(html[data-theme]) .nav__list a span,
+  :global(html[data-theme]) .nav__list a:hover,
+  :global(html[data-theme]) .nav__foot {
+    color: color-mix(in srgb, var(--band-ink) 65%, transparent);
+  }
+  :global(html[data-theme]) .top:has(~ .nav.is-open) {
+    color: var(--band-ink);
+  }
+  :global(html[data-theme]) .top:has(~ .nav.is-open) .top__logo img {
+    filter: var(--band-logo);
+  }
 </style>
 
 <script>
   const top = document.querySelector<HTMLElement>('[data-top]')!;
   const nav = document.querySelector<HTMLElement>('[data-nav]')!;
   const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]')!;
-  const onScroll = () => top.classList.toggle('is-solid', scrollY > innerHeight * 0.6);
+  const onScroll = () => top.classList.toggle('is-solid', scrollY > (document.getElementById('inicio')?.offsetHeight ?? innerHeight) - 80);
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 

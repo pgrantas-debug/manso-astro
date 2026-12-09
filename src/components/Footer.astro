@@ -62,4 +62,20 @@ const c = t[lang];
     font-size: 0.8rem;
     color: var(--ink-3);
   }
+  :global(html[data-theme]) .foot {
+    background: var(--band-bg);
+    color: var(--band-ink);
+    border-top: 0;
+  }
+  :global(html[data-theme]) .foot__word {
+    color: var(--band-ink);
+    -webkit-text-stroke: 0;
+  }
+  :global(html[data-theme]) .foot__info,
+  :global(html[data-theme]) .foot__made {
+    color: color-mix(in srgb, var(--band-ink) 75%, transparent);
+  }
+  :global(html[data-theme]) .foot__info img {
+    filter: var(--band-logo);
+  }
 </style>

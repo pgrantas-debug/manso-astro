@@ -1,0 +1,285 @@
+---
+/**
+ * Istorija viena dideliu sakiniu: slenkant žodžiai „užsipildo“, į tekstą įsiterpia tikros nuotraukos.
+ * Po to — tikra burgerio nuotrauka ir trys faktai.
+ */
+import { t, type Lang } from '../data/site';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = t[lang].origen;
+
+type Tok = { w: string; em?: boolean } | { img: string; alt: string };
+const es: Tok[] = [
+  ...'La carne no viaja.'.split(' ').map((w) => ({ w })),
+  { img: 'carne-plancha', alt: 'Hamburguesas recién formadas en la plancha' },
+  ...'Viene de casa:'.split(' ').map((w) => ({ w, em: true })),
+  ...'de nuestra ganadería familiar, formada a mano cada día'.split(' ').map((w) => ({ w })),
+  { img: 'pan-plancha', alt: 'Brioche tostándose en la plancha' },
+  ...'y hecha en la misma plancha que el pan.'.split(' ').map((w) => ({ w })),
+];
+const en: Tok[] = [
+  ...'The beef doesn’t travel.'.split(' ').map((w) => ({ w })),
+  { img: 'carne-plancha', alt: 'Freshly formed patties on the grill' },
+  ...'It comes from home:'.split(' ').map((w) => ({ w, em: true })),
+  ...'our family farm, hand-formed every day'.split(' ').map((w) => ({ w })),
+  { img: 'pan-plancha', alt: 'Brioche toasting on the grill' },
+  ...'and cooked on the same grill as the bun.'.split(' ').map((w) => ({ w })),
+];
+const toks = lang === 'es' ? es : en;
+const stamp = lang === 'es' ? 'FOTO REAL · DE NUESTRA COCINA · ' : 'REAL PHOTO · FROM OUR KITCHEN · ';
+---
+
+<section class="or tB" id="origen" aria-labelledby="or-title">
+  <div class="or__read" data-read style="--p:0">
+    <div class="or__sticky">
+      <p class="kicker or__kicker">{c.kicker}</p>
+      <h2 class="or__text" id="or-title" style={`--n:${toks.length}`}>
+        {
+          toks.map((tk, i) =>
+            'img' in tk ? (
+              <span class="or__pill" style={`--i:${i}`}>
+                <img src={`/fotos/${tk.img}-600.webp`} width="600" height="462" alt={tk.alt} loading="lazy" />
+              </span>
+            ) : (
+              <span class:list={['or__w', { 'or__w--em': tk.em }]} style={`--i:${i}`}>
+                {tk.w}{' '}
+              </span>
+            )
+          )
+        }
+      </h2>
+    </div>
+  </div>
+
+  <div class="wrap real">
+    <figure class="real__photo unveil">
+      <img
+        src="/fotos/burger-real-1000.webp"
+        srcset="/fotos/burger-real-600.webp 600w, /fotos/burger-real-1000.webp 1000w"
+        sizes="(max-width: 820px) 100vw, 58vw"
+        width="1000"
+        height="771"
+        alt={c.realText}
+        loading="lazy"
+      />
+      <span class="real__stamp" aria-hidden="true">
+        <svg viewBox="0 0 120 120">
+          <defs><path id="or-c" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0" /></defs>
+          <text><textPath href="#or-c">{stamp}</textPath></text>
+        </svg>
+        <i>✦</i>
+      </span>
+    </figure>
+
+    <div class="real__side">
+      <h3 class="display real__title rise">{c.realTitle}</h3>
+      <p class="real__lead rise" style="--d:.08s">{c.realText}</p>
+      <dl class="ticket">
+        {
+          c.facts.map((f, i) => (
+            <div class="ticket__row rise" style={`--d:${0.12 + i * 0.08}s`}>
+              <dt class="display">
+                {f.v}
+                {f.u && <small>{f.u}</small>}
+              </dt>
+              <dd>{f.t}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .or {
+    position: relative;
+  }
+  .or__read {
+    height: 230svh;
+  }
+  .or__sticky {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+    gap: 1.6rem;
+    width: min(100% - 2 * var(--pad), 68rem);
+    margin-inline: auto;
+    padding-block: 5rem 3rem;
+  }
+  .or__kicker {
+    margin: 0;
+    color: var(--ink-2);
+  }
+  .or__text {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: clamp(2.5rem, 6.4vw, 6.6rem);
+    line-height: 0.98;
+    letter-spacing: -0.005em;
+  }
+  .or__w {
+    opacity: clamp(0.14, calc(var(--p) * (var(--n) + 6) - var(--i)), 1);
+    transition: opacity 0.2s linear;
+  }
+  .or__w--em {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    text-transform: none;
+    color: var(--accent);
+    font-size: 1.02em;
+    letter-spacing: 0;
+  }
+  .or__pill {
+    display: inline-block;
+    vertical-align: -0.12em;
+    width: 2.1em;
+    height: 0.86em;
+    margin: 0 0.18em 0 0;
+    border-radius: 999px;
+    overflow: hidden;
+    --k: clamp(0, calc(var(--p) * (var(--n) + 6) - var(--i)), 1);
+    transform: scale(calc(0.3 + var(--k) * 0.7)) rotate(calc((1 - var(--k)) * -8deg));
+    opacity: calc(0.2 + var(--k) * 0.8);
+  }
+  .or__pill img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .real {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+    padding-bottom: clamp(5rem, 10vw, 8rem);
+  }
+  .real__photo {
+    position: relative;
+    margin: 0;
+  }
+  .real__photo img {
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+  }
+  .real__stamp {
+    position: absolute;
+    right: -2.2rem;
+    top: -2.2rem;
+    width: clamp(6.5rem, 10vw, 9rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .real__stamp svg {
+    position: absolute;
+    inset: 5%;
+    animation: or-spin 16s linear infinite;
+  }
+  .real__stamp text {
+    font: 700 10px var(--sans);
+    letter-spacing: 0.2em;
+    fill: currentColor;
+  }
+  .real__stamp i {
+    font-style: normal;
+    font-size: 1.6rem;
+  }
+  @keyframes or-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .real__title {
+    margin: 0 0 1rem;
+    font-size: clamp(2.4rem, 4.2vw, 4rem);
+  }
+  .real__lead {
+    margin: 0 0 2.2rem;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(1.2rem, 1.6vw, 1.45rem);
+    line-height: 1.35;
+    color: var(--ink-2);
+    max-width: 28rem;
+  }
+  .ticket {
+    margin: 0;
+    border-top: 1.5px solid var(--ink);
+  }
+  .ticket__row {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .ticket dt {
+    font-size: clamp(3.2rem, 5vw, 4.6rem);
+    line-height: 0.85;
+  }
+  .ticket dt small {
+    font-size: 0.42em;
+    color: var(--accent);
+    margin-left: 0.08em;
+  }
+  .ticket dd {
+    margin: 0;
+    font-size: 1.02rem;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 820px) {
+    .or__read {
+      height: 200svh;
+    }
+    .or__text {
+      font-size: clamp(2.2rem, 10.5vw, 3.4rem);
+    }
+    .real {
+      grid-template-columns: 1fr;
+    }
+    .real__stamp {
+      right: 0.8rem;
+      top: -2.6rem;
+      width: 6rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .or__w,
+    .or__pill {
+      opacity: 1;
+      transform: none;
+    }
+    .real__stamp svg {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-read]')!;
+  let raf = 0;
+  const upd = () => {
+    raf = 0;
+    const r = el.getBoundingClientRect();
+    const span = r.height - innerHeight;
+    const p = span > 0 ? Math.min(1, Math.max(0, (-r.top + innerHeight * 0.35) / span)) : 1;
+    el.style.setProperty('--p', p.toFixed(4));
+  };
+  addEventListener('scroll', () => raf || (raf = requestAnimationFrame(upd)), { passive: true });
+  upd();
+</script>

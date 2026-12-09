@@ -10,8 +10,11 @@ import { burgers } from '../data/menu';
 
 interface Props {
   lang: Lang;
+  theme?: 'crema' | 'brasa' | 'noche';
+  noindex?: boolean;
 }
-const { lang } = Astro.props;
+const { lang, theme, noindex = false } = Astro.props;
+const themeColor = { crema: '#efe5d2', brasa: '#7a2417', noche: '#0d0a07' }[theme ?? 'noche'] ?? '#090804';
 const c = t[lang];
 const site = Astro.site?.toString().replace(/\/$/, '') ?? '';
 const canonical = `${site}${lang === 'es' ? '/' : '/en/'}`;
@@ -57,7 +60,7 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang={c.htmlLang}>
+<html lang={c.htmlLang} data-theme={theme}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -67,7 +70,8 @@ const jsonLd = {
     <link rel="alternate" hreflang="es" href={`${site}/`} />
     <link rel="alternate" hreflang="en" href={`${site}/en/`} />
     <link rel="alternate" hreflang="x-default" href={`${site}/`} />
-    <meta name="theme-color" content="#090804" />
+    <meta name="theme-color" content={theme ? themeColor : '#090804'} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="restaurant" />

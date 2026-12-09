@@ -1,0 +1,72 @@
+---
+/** Juosta tarp hero ir istorijos: trumpi faktai bėga horizontaliai, greitis priklauso nuo slinkimo. */
+import type { Lang } from '../data/site';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const items =
+  lang === 'es'
+    ? ['170 g formadas a mano', 'Ganadería familiar', 'Ternera o buey', 'Brioche a la plancha', 'Patatas caseras', 'Puerto de la Duquesa']
+    : ['170 g hand-formed', 'Family farm', 'Beef or ox', 'Grilled brioche', 'Homemade fries', 'Puerto de la Duquesa'];
+---
+
+<div class="cinta" aria-hidden="true" data-cinta>
+  <div class="cinta__track">
+    {
+      [0, 1].map(() => (
+        <p class="cinta__row">
+          {items.map((it) => (
+            <>
+              <span>{it}</span>
+              <svg viewBox="0 0 24 24" width="22" height="22">
+                <path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z" fill="currentColor" />
+              </svg>
+            </>
+          ))}
+        </p>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .cinta {
+    position: relative;
+    z-index: 2;
+    overflow: hidden;
+    background: var(--band-bg, #e8692d);
+    color: var(--band-ink, #1a0d05);
+    padding: 1.05rem 0;
+    transform: rotate(-1.6deg) scale(1.03);
+    margin-block: -1.6rem;
+  }
+  .cinta__track {
+    display: flex;
+    width: max-content;
+    animation: cinta 38s linear infinite;
+  }
+  .cinta__row {
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+    margin: 0;
+    padding-right: 1.6rem;
+    font-family: var(--display);
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: clamp(1.5rem, 2.6vw, 2.4rem);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  @keyframes cinta {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cinta__track {
+      animation: none;
+    }
+  }
+</style>

@@ -73,7 +73,7 @@ const data = JSON.stringify({
     border: 0;
     border-radius: 999px;
     background: var(--ember);
-    color: #1a0d05;
+    color: var(--on-accent, #1a0d05);
     font-weight: 600;
     box-shadow: 0 12px 30px rgb(0 0 0 / 0.45);
     animation: fab-in 0.5s var(--ease);
@@ -231,7 +231,7 @@ const data = JSON.stringify({
   }
   .type input:checked + span {
     background: var(--ink);
-    color: #1a0d05;
+    color: var(--bg);
     border-color: var(--ink);
   }
   .type input:focus-visible + span {
@@ -387,7 +387,7 @@ const data = JSON.stringify({
     if (D.burgers[id]) {
       const carta = document.querySelector<HTMLElement>('[data-carta]');
       const meat = b.dataset.meat || carta?.dataset.meat || 'beef';
-      const dbl = b.closest('[data-row]')?.querySelector('[data-double]')?.getAttribute('aria-pressed') === 'true';
+      const dbl = b.dataset.double === '1' || b.closest('[data-row]')?.querySelector('[data-double]')?.getAttribute('aria-pressed') === 'true';
       key = `${id}|${meat}|${dbl ? 1 : 0}`;
     }
     add(key);

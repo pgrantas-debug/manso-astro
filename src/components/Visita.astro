@@ -22,7 +22,7 @@ const hoursJson = JSON.stringify(restaurant.hours);
 const wa = `https://wa.me/${restaurant.whatsapp}`;
 ---
 
-<section class="visita" id="visita" aria-labelledby="visita-title">
+<section class="visita tB" id="visita" aria-labelledby="visita-title">
   <div class="wrap visita__grid">
     <div class="clock-col">
       <p class="kicker rise">{c.kicker}</p>
@@ -127,6 +127,12 @@ const wa = `https://wa.me/${restaurant.whatsapp}`;
   .visita {
     padding: clamp(5rem, 11vw, 9rem) 0 clamp(4rem, 8vw, 6rem);
     background: var(--bg-2);
+  }
+  :global(html[data-theme]) .visita {
+    background: var(--bg);
+  }
+  :global(html[data-theme]) .clock__open {
+    stroke: var(--accent);
   }
   .visita__grid {
     display: grid;

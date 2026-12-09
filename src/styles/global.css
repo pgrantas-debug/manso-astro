@@ -21,6 +21,7 @@
   --sans: 'Instrument Sans Variable', system-ui, sans-serif;
 
   --pad: clamp(1.25rem, 4vw, 3.5rem);
+  --logo-filter: none;
   --max: 82rem;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: dark;
@@ -190,4 +191,72 @@ button {
     clip-path: none;
     transition: none;
   }
+}
+
+
+/* ── v3 temos: kiekviena tema turi dvi „tonacijas“ (A — pagrindinė, B — kontrastinė sekcijoms) ── */
+html[data-theme='crema'] {
+  --a-bg: #efe5d2; --a-ink: #2a160d; --a-ink2: #6b5a46; --a-acc: #c4501f; --a-on: #fff4e6;
+  --b-bg: #2a160d; --b-ink: #f3e9d6; --b-ink2: #c8b79c; --b-acc: #ff8a4c; --b-on: #2a160d;
+  --band-bg: #c4501f; --band-ink: #fff4e6; --band-logo: none;
+  --a-logo: invert(1) sepia(1) saturate(2) hue-rotate(-20deg) brightness(0.35);
+  --a-scheme: light; --b-scheme: dark;
+}
+html[data-theme='brasa'] {
+  --a-bg: #7a2417; --a-ink: #fbeedd; --a-ink2: #f0c9a7; --a-acc: #ffb347; --a-on: #3a0f07;
+  --b-bg: #f1e4cf; --b-ink: #3a0f07; --b-ink2: #7a4a3a; --b-acc: #b8321c; --b-on: #fff4e6;
+  --band-bg: #ffb347; --band-ink: #3a0f07; --band-logo: invert(1) sepia(1) saturate(2) hue-rotate(-20deg) brightness(0.3);
+  --a-logo: none;
+  --a-scheme: dark; --b-scheme: light;
+}
+html[data-theme='noche'] {
+  --a-bg: #0d0a07; --a-ink: #f3e9d6; --a-ink2: #b9a98f; --a-acc: #ff8a4c; --a-on: #1a0d05;
+  --b-bg: #efe5d2; --b-ink: #1c140d; --b-ink2: #6b5a46; --b-acc: #c4501f; --b-on: #fff4e6;
+  --band-bg: #ff8a4c; --band-ink: #1a0d05; --band-logo: invert(1) sepia(1) saturate(2) hue-rotate(-20deg) brightness(0.3);
+  --a-logo: none;
+  --a-scheme: dark; --b-scheme: light;
+}
+html[data-theme] .tA,
+html[data-theme] body {
+  --bg: var(--a-bg);
+  --bg-2: color-mix(in srgb, var(--a-ink) 6%, var(--a-bg));
+  --ink: var(--a-ink);
+  --ink-2: var(--a-ink2);
+  --ink-3: color-mix(in srgb, var(--a-ink2) 70%, var(--a-bg));
+  --accent: var(--a-acc);
+  --on-accent: var(--a-on);
+  --ember: var(--a-acc);
+  --ember-2: var(--a-acc);
+  --line: color-mix(in srgb, var(--a-ink) 18%, transparent);
+  --logo-filter: var(--a-logo);
+  color-scheme: var(--a-scheme);
+  background: var(--bg);
+  color: var(--ink);
+}
+html[data-theme] .tB {
+  --bg: var(--b-bg);
+  --bg-2: color-mix(in srgb, var(--b-ink) 6%, var(--b-bg));
+  --ink: var(--b-ink);
+  --ink-2: var(--b-ink2);
+  --ink-3: color-mix(in srgb, var(--b-ink2) 70%, var(--b-bg));
+  --accent: var(--b-acc);
+  --on-accent: var(--b-on);
+  --ember: var(--b-acc);
+  --ember-2: var(--b-acc);
+  --line: color-mix(in srgb, var(--b-ink) 18%, transparent);
+  color-scheme: var(--b-scheme);
+  background: var(--bg);
+  color: var(--ink);
+}
+html[data-theme] .accent {
+  color: var(--accent);
+}
+html[data-theme] .btn--fire {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+html[data-theme] .btn--line {
+  border-color: color-mix(in srgb, var(--ink) 35%, transparent);
+  background: transparent;
+  backdrop-filter: none;
 }
